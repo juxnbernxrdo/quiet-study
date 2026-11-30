@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Activity, ArrowDown, ArrowUp, BookOpen, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Coffee, Download, Focus, Leaf, Moon, Pause, Play, Plus, RotateCcw, SkipForward, Sparkles, Sun, Target, Trash2, Volume2, VolumeX, X } from 'lucide-react'
 import type { Phase, Rating, ReviewTopic, Session, StudyData, View } from '@/types/study'
 import { activePreset, addDays, COLORS, defaultData, phaseDuration, PRESETS, safeLoad, scheduleReview, todayKey, uid, validateImport, KEY } from '@/lib/study-domain'
+import { playTransitionTone, startAmbientNoise, stopAmbientNoise, unlockAudio } from '@/lib/audio-engine'
 
 const navItems: { id: View; label: string; icon: typeof Focus }[] = [
   { id: 'study', label: 'Estudio', icon: Focus }, { id: 'plan', label: 'Plan', icon: BookOpen }, { id: 'progress', label: 'Progreso', icon: Activity }, { id: 'settings', label: 'Ajustes', icon: CircleHelp },
@@ -29,6 +30,7 @@ export function StudyApp() {
   const [reviewDraft, setReviewDraft] = useState('')
   const [previousVisible, setPreviousVisible] = useState(false)
   const [saveRecallToQueue, setSaveRecallToQueue] = useState(true)
+  const [audioReady, setAudioReady] = useState(false)
   const live = useRef(data)
   const save = useCallback((next: StudyData | ((current: StudyData) => StudyData)) => {
     setData((current) => {
@@ -40,8 +42,19 @@ export function StudyApp() {
 
   useEffect(() => { const loaded = safeLoad(); live.current = loaded; setData(loaded); setReady(true) }, [])
   useEffect(() => { if (ready) { try { localStorage.setItem(KEY, JSON.stringify(data)) } catch { setNotice('No se pudo guardar: el almacenamiento del navegador está lleno.') } } }, [data, ready])
+  useEffect(() => {
+    const unlock = () => { void unlockAudio().then(setAudioReady) }
+    window.addEventListener('pointerdown', unlock, { once: true })
+    return () => window.removeEventListener('pointerdown', unlock)
+  }, [])
+  useEffect(() => {
+    if (audioReady && data.settings.sound && data.phase === 'focus' && data.status === 'running') void startAmbientNoise('brown')
+    else stopAmbientNoise()
+    return () => stopAmbientNoise()
+  }, [audioReady, data.settings.sound, data.phase, data.status])
 
   const finishPhase = useCallback(() => {
+    playTransitionTone()
     const current = live.current
     if (current.phase === 'focus') {
       const task = current.tasks.find((item) => item.id === current.activeTaskId)
