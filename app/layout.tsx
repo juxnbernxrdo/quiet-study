@@ -7,9 +7,6 @@ export const metadata: Metadata = {
   applicationName: 'Quiet Study',
   description: 'A quiet Pomodoro timer for focused, unhurried study.',
   generator: 'v0.app',
-  icons: {
-    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
-  },
 }
 
 export const viewport: Viewport = {
