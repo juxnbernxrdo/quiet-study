@@ -8,6 +8,7 @@ import { playTransitionTone, startAmbientNoise, stopAmbientNoise, unlockAudio } 
 
 const ratingLabels: Record<Rating, string> = { difficult: 'Difícil', learning: 'En proceso', solid: 'Sólido' }
 const phaseLabels: Record<Phase, string> = { focus: 'FOCO', shortBreak: 'DESCANSO CORTO', longBreak: 'DESCANSO LARGO' }
+const DEFAULT_PAGE_TITLE = 'Quiet Study — Pomodoro Timer'
 const formatTime = (seconds: number, hideSeconds = false) => `${String(Math.floor(Math.max(0, seconds) / 60)).padStart(2, '0')}:${String(hideSeconds ? 0 : Math.max(0, seconds) % 60).padStart(2, '0')}`
 
 export function StudyApp() {
@@ -85,9 +86,9 @@ export function StudyApp() {
 
   useEffect(() => {
     if (!ready) return
-    const title = data.status === 'running' ? `${formatTime(data.remaining, data.settings.hideSeconds)} · ${phaseLabels[data.phase]} — Estudio` : 'Estudio — Pomodoro'
+    const title = data.status === 'running' ? `${formatTime(data.remaining, data.settings.hideSeconds)} · ${phaseLabels[data.phase]} — Quiet Study` : DEFAULT_PAGE_TITLE
     document.title = title
-    return () => { document.title = 'Estudio — Pomodoro' }
+    return () => { document.title = DEFAULT_PAGE_TITLE }
   }, [data.status, data.remaining, data.phase, data.settings.hideSeconds, ready])
 
   useEffect(() => {
